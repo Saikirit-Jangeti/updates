@@ -1,0 +1,11 @@
+node_modules/
+dist/
+server/data/
+backend/data/
+backend/.venv/
+__pycache__/
+*.pyc
+*.db
+*.db-wal
+*.db-shm
+.env

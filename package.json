@@ -1,0 +1,13 @@
+{
+  "name": "daily-tracker",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Private Circle Daily Tracker — Python FastAPI + React + SQLite for daily logs, connected profiles (LinkedIn, LeetCode, GitHub, etc.), admin-controlled access, and internal-only posts.",
+  "scripts": {
+    "install:all": "npm --prefix client install && backend\\.venv\\Scripts\\pip install -r backend\\requirements.txt",
+    "dev:server": "backend\\.venv\\Scripts\\uvicorn main:app --app-dir backend --host 0.0.0.0 --port 4000 --reload",
+    "dev:client": "npm --prefix client run dev",
+    "build": "npm --prefix client run build",
+    "start": "backend\\.venv\\Scripts\\python backend\\main.py"
+  }
+}
