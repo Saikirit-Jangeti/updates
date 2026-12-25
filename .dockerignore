@@ -1,0 +1,10 @@
+node_modules/
+client/node_modules/
+server/node_modules/
+backend/.venv/
+backend/data/
+server/data/
+__pycache__/
+*.pyc
+.git/
+.env

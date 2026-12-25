@@ -8,13 +8,13 @@ from typing import Optional
 
 from fastapi import Depends, FastAPI, File, Form, HTTPException, Query, UploadFile, status
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, Response
 from fastapi.staticfiles import StaticFiles
 from sqlalchemy import asc, desc
 from sqlalchemy.orm import Session
 
 from auth import create_access_token, decode_access_token, get_current_user, hash_secret, require_admin, verify_secret
-from database import Base, DATA_DIR, engine, get_db
+from database import Base, DATA_DIR, IS_SQLITE, engine, get_db
 from models import (
     Comment,
     ConnectedAccount,
@@ -41,6 +41,12 @@ from schemas import (
     UpdateMemberRequest,
 )
 from services.external_sync import build_default_profile_url, sync_platform_account
+from services.supabase_storage import (
+    delete_object as supabase_delete_object,
+    download_bytes as supabase_download_bytes,
+    is_supabase_storage_enabled,
+    upload_bytes as supabase_upload_bytes,
+)
 
 Base.metadata.create_all(bind=engine)
 
@@ -281,7 +287,13 @@ def compute_streak(db: Session, user_id: int) -> int:
 
 @app.get("/api/health")
 def health():
-    return {"ok": True, "backend": "python-fastapi", "time": datetime.now(timezone.utc).isoformat()}
+    return {
+        "ok": True,
+        "backend": "python-fastapi",
+        "database": "sqlite" if IS_SQLITE else "postgresql",
+        "media_storage": "supabase" if is_supabase_storage_enabled() else "local",
+        "time": datetime.now(timezone.utc).isoformat(),
+    }
 
 
 @app.get("/api/space/status")
@@ -1292,8 +1304,15 @@ async def upload_media(
     if not ext:
         ext = ".jpg" if m_type == "image" else ".mp4"
     stored_name = f"{uuid.uuid4().hex}{ext}"
-    dest_path = UPLOADS_DIR / stored_name
-    dest_path.write_bytes(raw_bytes)
+
+    if is_supabase_storage_enabled():
+        object_path = f"space_{current_user.space_id}/{stored_name}"
+        await supabase_upload_bytes(object_path, raw_bytes, content_type)
+        stored_ref = f"sb:{object_path}"
+    else:
+        dest_path = UPLOADS_DIR / stored_name
+        dest_path.write_bytes(raw_bytes)
+        stored_ref = stored_name
 
     linked_entry_id = None
     if clean_date:
@@ -1311,7 +1330,7 @@ async def upload_media(
         entry_id=linked_entry_id,
         entry_date=clean_date,
         media_type=m_type,
-        filename=stored_name,
+        filename=stored_ref,
         original_name=(file.filename or stored_name)[:255],
         mime_type=content_type,
         size_bytes=len(raw_bytes),
@@ -1325,7 +1344,7 @@ async def upload_media(
 
 
 @app.get("/api/media/file/{media_id}")
-def get_media_file(
+async def get_media_file(
     media_id: int,
     token: Optional[str] = Query(default=None),
     db: Session = Depends(get_db),
@@ -1349,6 +1368,11 @@ def get_media_file(
     )
     if not item:
         raise HTTPException(status_code=404, detail="Media not found.")
+
+    if item.filename.startswith("sb:"):
+        object_path = item.filename[3:]
+        data = await supabase_download_bytes(object_path)
+        return Response(content=data, media_type=item.mime_type)
 
     file_path = UPLOADS_DIR / item.filename
     if not file_path.is_file():
@@ -1384,7 +1408,7 @@ def update_media_item(
 
 
 @app.delete("/api/media/{media_id}")
-def delete_media_item(
+async def delete_media_item(
     media_id: int,
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
@@ -1397,12 +1421,18 @@ def delete_media_item(
     if not item or (item.user_id != current_user.id and current_user.role != "admin"):
         raise HTTPException(status_code=404, detail="Media not found.")
 
-    file_path = UPLOADS_DIR / item.filename
-    if file_path.is_file():
+    if item.filename.startswith("sb:"):
         try:
-            file_path.unlink()
-        except OSError:
+            await supabase_delete_object(item.filename[3:])
+        except Exception:
             pass
+    else:
+        file_path = UPLOADS_DIR / item.filename
+        if file_path.is_file():
+            try:
+                file_path.unlink()
+            except OSError:
+                pass
 
     db.delete(item)
     db.commit()

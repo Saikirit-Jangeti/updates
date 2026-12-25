@@ -1,0 +1,18 @@
+services:
+  - type: web
+    name: daily-tracker-private-circle
+    runtime: docker
+    plan: free
+    envVars:
+      - key: AUTH_SECRET
+        generateValue: true
+      - key: DATABASE_URL
+        sync: false
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_SERVICE_ROLE_KEY
+        sync: false
+      - key: SUPABASE_BUCKET
+        value: daily-tracker-media
+      - key: PORT
+        value: "4000"
