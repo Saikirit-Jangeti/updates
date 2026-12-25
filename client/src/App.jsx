@@ -38,7 +38,7 @@ export default function App() {
   const [session, setSession] = useState(null); // { space, currentUser, users }
   const [tab, setTab] = useState('dashboard');
   const [selectedDate, setSelectedDate] = useState(getLocalTodayIso);
-  const [theme, setTheme] = useState(() => localStorage.getItem('dt_theme') || 'light');
+  const [theme, setTheme] = useState(() => localStorage.getItem('dt_theme') || 'dark');
 
   const todayIso = getLocalTodayIso();
 

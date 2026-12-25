@@ -1,33 +1,43 @@
 :root {
-  --bg: #fbf8f4;
-  --bg-soft: #f4efe8;
-  --surface: #ffffff;
-  --surface-muted: #f8f5f0;
-  --text: #1f1d1a;
-  --text-muted: #6e675f;
-  --border: #e6dfd5;
+  --bg: #0f162e;
+  --bg-soft: rgba(255, 255, 255, 0.72);
+  --surface: rgba(255, 255, 255, 0.84);
+  --surface-muted: rgba(241, 245, 255, 0.78);
+  --text: #16182b;
+  --text-muted: #525978;
+  --border: rgba(148, 163, 214, 0.35);
   --primary: #d96b43;
-  --primary-soft: rgba(217, 107, 67, 0.12);
+  --primary-soft: rgba(217, 107, 67, 0.14);
   --success: #2f855a;
-  --success-soft: rgba(47, 133, 90, 0.12);
-  --shadow: 0 8px 28px rgba(31, 29, 26, 0.06);
+  --success-soft: rgba(47, 133, 90, 0.14);
+  --shadow: 0 12px 34px rgba(10, 14, 38, 0.22);
   --radius: 18px;
   --radius-sm: 12px;
+  --space-bg:
+    radial-gradient(ellipse at 18% 12%, rgba(124, 58, 237, 0.38) 0%, transparent 48%),
+    radial-gradient(ellipse at 82% 20%, rgba(14, 165, 233, 0.32) 0%, transparent 46%),
+    radial-gradient(ellipse at 50% 90%, rgba(236, 72, 153, 0.24) 0%, transparent 50%),
+    linear-gradient(160deg, #1b2248 0%, #252c5b 48%, #151b3a 100%);
 }
 
 [data-theme='dark'] {
-  --bg: #151412;
-  --bg-soft: #1d1b18;
-  --surface: #22201d;
-  --surface-muted: #2a2723;
-  --text: #f3efe9;
-  --text-muted: #a8a095;
-  --border: #36322d;
-  --primary: #e88460;
-  --primary-soft: rgba(232, 132, 96, 0.16);
-  --success: #52b788;
-  --success-soft: rgba(82, 183, 136, 0.15);
-  --shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+  --bg: #040612;
+  --bg-soft: rgba(16, 20, 44, 0.72);
+  --surface: rgba(14, 18, 38, 0.78);
+  --surface-muted: rgba(24, 30, 62, 0.72);
+  --text: #eef1ff;
+  --text-muted: #9aa4c9;
+  --border: rgba(130, 150, 230, 0.2);
+  --primary: #f08a62;
+  --primary-soft: rgba(240, 138, 98, 0.18);
+  --success: #52d1a0;
+  --success-soft: rgba(82, 209, 160, 0.15);
+  --shadow: 0 14px 40px rgba(0, 0, 0, 0.5);
+  --space-bg:
+    radial-gradient(ellipse at 15% 15%, rgba(109, 40, 217, 0.28) 0%, transparent 45%),
+    radial-gradient(ellipse at 85% 25%, rgba(14, 116, 144, 0.26) 0%, transparent 48%),
+    radial-gradient(ellipse at 55% 88%, rgba(190, 24, 93, 0.18) 0%, transparent 50%),
+    linear-gradient(160deg, #02040c 0%, #06091b 50%, #040511 100%);
 }
 
 * {
@@ -37,10 +47,64 @@
 body {
   margin: 0;
   font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
-  background: var(--bg);
+  background-color: var(--bg);
+  background-image: var(--space-bg);
+  background-attachment: fixed;
   color: var(--text);
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
+  position: relative;
+  min-height: 100vh;
+}
+
+/* Twinkling multi-layer starfield */
+body::before,
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background-repeat: repeat;
+}
+
+body::before {
+  background-image:
+    radial-gradient(1.5px 1.5px at 24px 38px, rgba(255, 255, 255, 0.9), transparent),
+    radial-gradient(1px 1px at 96px 140px, rgba(255, 255, 255, 0.7), transparent),
+    radial-gradient(2px 2px at 180px 72px, rgba(196, 224, 255, 0.95), transparent),
+    radial-gradient(1px 1px at 250px 210px, rgba(255, 255, 255, 0.65), transparent),
+    radial-gradient(1.5px 1.5px at 320px 95px, rgba(255, 220, 245, 0.85), transparent),
+    radial-gradient(1px 1px at 410px 260px, rgba(255, 255, 255, 0.75), transparent),
+    radial-gradient(1.8px 1.8px at 65px 280px, rgba(186, 230, 253, 0.8), transparent),
+    radial-gradient(1.2px 1.2px at 290px 18px, rgba(255, 255, 255, 0.8), transparent);
+  background-size: 460px 320px;
+  opacity: 0.85;
+  animation: space-twinkle 6s ease-in-out infinite alternate;
+}
+
+body::after {
+  background-image:
+    radial-gradient(1.2px 1.2px at 50px 120px, rgba(255, 255, 255, 0.75), transparent),
+    radial-gradient(2px 2px at 150px 240px, rgba(221, 214, 254, 0.9), transparent),
+    radial-gradient(1px 1px at 230px 45px, rgba(255, 255, 255, 0.65), transparent),
+    radial-gradient(1.6px 1.6px at 340px 190px, rgba(165, 243, 252, 0.85), transparent),
+    radial-gradient(1px 1px at 405px 80px, rgba(255, 255, 255, 0.7), transparent),
+    radial-gradient(1.5px 1.5px at 120px 30px, rgba(255, 255, 255, 0.85), transparent);
+  background-size: 430px 290px;
+  opacity: 0.55;
+  animation: space-twinkle 9s ease-in-out infinite alternate-reverse;
+}
+
+@keyframes space-twinkle {
+  0% { opacity: 0.45; }
+  100% { opacity: 0.95; }
+}
+
+.app-shell,
+.auth-wrap {
+  position: relative;
+  z-index: 1;
 }
 
 h1, h2, h3, .serif {
@@ -196,6 +260,8 @@ button, input, textarea, select {
 
 .card {
   background: var(--surface);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
   border: 1px solid var(--border);
   border-radius: var(--radius);
   box-shadow: var(--shadow);
